@@ -1699,26 +1699,6 @@ public:
     d.valueNames.push_back("reduced");
     list.push_back(d);
 
-    //d.valueNames.clear();
-    //d.identifier = "weightCurve";
-    //d.name = "weight curve";
-    //d.description = "the type of curve to weight the bands";
-    //d.unit = "";
-    //d.minValue = 0;
-    //d.maxValue = 0;
-    //d.defaultValue = 0;
-    //d.isQuantized = true;
-    //d.quantizeStep = 1;
-    //d.valueNames.push_back("flat");
-    //d.valueNames.push_back("triangle");
-    //d.valueNames.push_back("inverse_triangle");
-    //d.valueNames.push_back("parabola");
-    //d.valueNames.push_back("inverse_parabola");
-    //d.valueNames.push_back("linear");
-    //d.valueNames.push_back("quadratic");
-    //d.valueNames.push_back("inverse_quadratic");
-
-    list.push_back(d);
     return list;
    }
 
