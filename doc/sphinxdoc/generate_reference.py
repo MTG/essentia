@@ -35,6 +35,128 @@ python_tutorials_list = [tut for tut in Path('../../src/examples/python').glob('
 pattern_name = re.compile(r'const char(\s\*|\*\s)\w+::name = "(\w+)";')
 algo_path_dict = {pattern_name.search(algo_path.read_text()).group(2) : algo_path.relative_to('../../') for algo_path in Path('../../src/algorithms').rglob('*/*.cpp')}
 
+# Streaming helpers under src/essentia/streaming/algorithms (not in src/algorithms).
+AUXILIARY_STREAMING_SOURCE = {
+    'RingBufferInput': (
+        Path('src/essentia/streaming/algorithms/ringbufferinput.cpp'),
+        Path('src/essentia/streaming/algorithms/ringbufferinput.h'),
+    ),
+    'RingBufferOutput': (
+        Path('src/essentia/streaming/algorithms/ringbufferoutput.cpp'),
+        Path('src/essentia/streaming/algorithms/ringbufferoutput.h'),
+    ),
+    'RingBufferVectorOutput': (
+        Path('src/essentia/streaming/algorithms/ringbuffervectoroutput.cpp'),
+        Path('src/essentia/streaming/algorithms/ringbuffervectoroutput.h'),
+    ),
+    'VectorOutput': (
+        Path('src/essentia/streaming/algorithms/vectoroutput.h'),
+        Path('src/essentia/streaming/algorithms/vectoroutput.h'),
+    ),
+}
+
+
+def auxiliary_streaming_algorithms():
+    """Manual reference entries for C++ streaming I/O helpers (not in Python bindings)."""
+    return [
+        {
+            'name': 'RingBufferInput',
+            'mode': 'streaming mode (C++ only)',
+            'category': 'Input/Output',
+            'inputs': [],
+            'outputs': [
+                {'name': 'signal', 'type': 'Real',
+                 'description': 'audio stream read from the ring buffer'},
+            ],
+            'parameters': [
+                {'name': 'bufferSize', 'type': 'integer', 'range': None, 'default': '8192',
+                 'description': 'the size of the ringbuffer'},
+            ],
+            'description': (
+                'This algorithm gets data from an input ringbuffer of type Real that is fed '
+                'into the essentia streaming mode.\n\n'
+                'Samples are pushed from another thread with ``add(Real* inputData, int size)``. '
+                'If the buffer does not have enough free space, ``add`` throws an exception.\n\n'
+                'Create with ``streaming::AlgorithmFactory::create("RingBufferInput")``, '
+                'connect output ``signal`` into the network, and drive the scheduler (for example '
+                'with ``runGenerator``). See also ``src/examples/streaming_ringbuffertofile.cpp`` '
+                'and :doc:`../auxiliary_io_algorithms`.'
+            ),
+            'source_cpp': AUXILIARY_STREAMING_SOURCE['RingBufferInput'][0],
+            'source_h': AUXILIARY_STREAMING_SOURCE['RingBufferInput'][1],
+        },
+        {
+            'name': 'RingBufferOutput',
+            'mode': 'streaming mode (C++ only)',
+            'category': 'Input/Output',
+            'inputs': [
+                {'name': 'signal', 'type': 'Real',
+                 'description': 'the input signal that should go into the ringbuffer'},
+            ],
+            'outputs': [],
+            'parameters': [
+                {'name': 'bufferSize', 'type': 'integer', 'range': None, 'default': '8192',
+                 'description': 'the size of the ringbuffer'},
+            ],
+            'description': (
+                'This algorithm fills an output ringbuffer of type Real that can be read from '
+                'a different thread.\n\n'
+                'Another thread retrieves samples with ``get(Real* outputData, int max)``, which '
+                'returns how many values were copied.\n\n'
+                'Create with ``streaming::AlgorithmFactory::create("RingBufferOutput")``. '
+                'See :doc:`../auxiliary_io_algorithms`.'
+            ),
+            'source_cpp': AUXILIARY_STREAMING_SOURCE['RingBufferOutput'][0],
+            'source_h': AUXILIARY_STREAMING_SOURCE['RingBufferOutput'][1],
+        },
+        {
+            'name': 'RingBufferVectorOutput',
+            'mode': 'streaming mode (C++ only)',
+            'category': 'Input/Output',
+            'inputs': [
+                {'name': 'signal', 'type': 'vector<Real>',
+                 'description': 'one frame per token, stored into the ring buffer'},
+            ],
+            'outputs': [],
+            'parameters': [
+                {'name': 'bufferSize', 'type': 'integer', 'range': None, 'default': '8192',
+                 'description': 'size of the ringbuffer (in Real elements)'},
+            ],
+            'description': (
+                'This algorithm fills an output ringbuffer of type Real that can be read from '
+                'a different thread.\n\n'
+                'The format in the ringbuffer is one value that is the number of values that make '
+                'up one frame, followed by the actual frame data.\n\n'
+                'Create with ``streaming::AlgorithmFactory::create("RingBufferVectorOutput")``. '
+                'See :doc:`../auxiliary_io_algorithms`.'
+            ),
+            'source_cpp': AUXILIARY_STREAMING_SOURCE['RingBufferVectorOutput'][0],
+            'source_h': AUXILIARY_STREAMING_SOURCE['RingBufferVectorOutput'][1],
+        },
+        {
+            'name': 'VectorOutput',
+            'mode': 'streaming mode (C++ only)',
+            'category': 'Input/Output',
+            'inputs': [
+                {'name': 'data', 'type': 'TokenType',
+                 'description': 'the input data'},
+            ],
+            'outputs': [],
+            'parameters': [],
+            'description': (
+                'Template class that pushes all data coming at its input into a ``std::vector``. '
+                'You do not need to configure an acquire size: the algorithm chooses how many '
+                'tokens to acquire based on sink availability.\n\n'
+                'Instantiate ``VectorOutput<TokenType>`` and connect its input ``data``, or use '
+                '``connect(source, std::vector<T>&)`` / ``source >> vector`` helpers in '
+                '``vectoroutput.h``. See :doc:`../streaming_architecture` and '
+                ':doc:`../auxiliary_io_algorithms`.'
+            ),
+            'source_cpp': AUXILIARY_STREAMING_SOURCE['VectorOutput'][0],
+            'source_h': AUXILIARY_STREAMING_SOURCE['VectorOutput'][1],
+        },
+    ]
+
 def replace_math_symbols(s):
     while True:
         s, replaced = re.subn(r'(\W)pi(\W)', r'\1π\2', s, 1)
@@ -161,13 +283,16 @@ def source_links(algo_doc):
     # Source Directory and URL Prefix
     URL_PREFIX = f'https://github.com/MTG/essentia/blob/{commit_id}/'
 
-    # Get the path of the cpp file
-    cpp_path = algo_path_dict.get(algo_doc['name'], None)
-    if cpp_path:
-        header_path = cpp_path.with_suffix('.h')
-        return [URL_PREFIX + str(cpp_path), URL_PREFIX + str(header_path)]
+    if algo_doc.get('source_cpp') and algo_doc.get('source_h'):
+        cpp_path = algo_doc['source_cpp']
+        header_path = algo_doc['source_h']
     else:
-        return None
+        cpp_path = algo_path_dict.get(algo_doc['name'], None)
+        if not cpp_path:
+            return None
+        header_path = cpp_path.with_suffix('.h')
+
+    return [URL_PREFIX + str(cpp_path), URL_PREFIX + str(header_path)]
 
     ## NOTE: Future Modifications
     ## 1. Check if source code path can be added in algo doc itself - DONE
@@ -371,6 +496,34 @@ def write_algorithms_reference():
         #                algos[algoname]['streaming'],
         #                layout_type = 'streaming')
 
+    auxiliary_category = 'Auxiliary input/output'
+    auxiliary_index_entries = []
+    auxiliary_names = []
+    for algo_doc in auxiliary_streaming_algorithms():
+        algoname = algo_doc['name']
+        auxiliary_names.append(algoname)
+        print('generating doc for auxiliary streaming algorithm: %s ...' % algoname)
+        write_doc('reference/streaming_' + algoname + '.rst', algo_doc)
+        short_desc = algo_doc['description'].split('\n\n')[0].replace('This algorithm ', '')
+        if len(short_desc):
+            short_desc = short_desc[0].capitalize() + short_desc[1:]
+        link = ':doc:`C++ <reference/streaming_' + algoname + '>`'
+        auxiliary_index_entries.append(
+            algoname + '\n' + '^' * len(algoname) + '\n\n' +
+            '(' + link + ')' + '\n\n' + short_desc.split('.')[0] + '.\n\n'
+        )
+
+    if 'VectorInput' in streaming_algo_list:
+        vi_desc = (
+            'Feeds tokens from a ``std::vector`` into a network. The templated C++ class '
+            'supports arbitrary token types; Python exposes ``essentia.streaming.VectorInput``.'
+        )
+        auxiliary_index_entries.insert(0,
+            'VectorInput\n^^^^^^^^^^^\n\n' +
+            '(:doc:`streaming (Python) <reference/streaming_VectorInput>`)\n\n' +
+            vi_desc + '\n\nSee :doc:`auxiliary_io_algorithms`.\n\n'
+        )
+
 ############################################################
 ############################################################
 
@@ -441,6 +594,9 @@ streaming_algorithms = {
 
         for algo in streaming_algo_list:
             algo_ref.write("  'reference/streaming_%s': 'reference/streaming_%s.html',\n" % (algo, algo))
+
+        for algoname in auxiliary_names:
+            algo_ref.write("  'reference/streaming_%s': 'reference/streaming_%s.html',\n" % (algoname, algoname))
 
         algo_ref.write('''  }
 
@@ -546,10 +702,16 @@ essentia_algorithms.update(streaming_algorithms)
     rst =  "Algorithms reference" + \
         "\n=====================\n\n" + \
         "Here is the complete list of algorithms which you can access from the Python interface.\n\n" + \
-        "The C++ interface allows access to the same algorithms, and also some more which are templated and hence are not available in python.\n\n"
+        "The C++ interface allows access to the same algorithms, and also some more which are " + \
+        "templated and hence are not available in python. See :doc:`auxiliary_io_algorithms` for " + \
+        "auxiliary streaming input/output helpers (``VectorInput`` / ``VectorOutput``, " + \
+        "``RingBufferInput``, ``RingBufferOutput``, ``RingBufferVectorOutput``).\n\n"
     for category in algo_categories_rst:
         rst += category + '\n' + '-' * len(category) + '\n\n'
         rst += '\n'.join(sorted(algo_categories_rst[category]))
+    if auxiliary_index_entries:
+        rst += auxiliary_category + '\n' + '-' * len(auxiliary_category) + '\n\n'
+        rst += '\n'.join(auxiliary_index_entries)
     rst += '\n'
 
     open('algorithms_reference.rst', 'w').write(rst)

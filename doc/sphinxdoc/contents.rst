@@ -24,6 +24,7 @@ Essentia documentation contents
    design_overview
    howto_standard_extractor
    streaming_architecture
+   auxiliary_io_algorithms
    howto_streaming_extractor
 
    extending_essentia

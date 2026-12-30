@@ -35,6 +35,23 @@ Essentia can also write audio files, using the following algorithms:
 * ``AudioOnsetsMarker``: writes an audio file given the stream of samples adding beeps at the given onset times.
 
 
+Auxiliary streaming input/output (C++)
+--------------------------------------
+
+The following helpers are primarily used in **C++ streaming** networks to connect
+in-memory buffers or real-time audio threads. Most are not available from Python; see
+:doc:`auxiliary_io_algorithms` for usage notes and links to the algorithm reference.
+
+* ``VectorInput``: feeds tokens from a ``std::vector`` into a network (also exposed as
+  ``essentia.streaming.VectorInput`` in Python).
+* ``VectorOutput``: collects tokens from a network into a ``std::vector`` (C++ template
+  only).
+* ``RingBufferInput`` / ``RingBufferOutput``: thread-safe ``Real`` audio ring buffers for
+  live input and output.
+* ``RingBufferVectorOutput``: ring-buffer output for variable-size ``vector<Real>`` frames
+  (length prefixed in the buffer).
+
+
 Standard signal processing algorithms
 -------------------------------------
 
