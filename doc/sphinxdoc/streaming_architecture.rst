@@ -108,7 +108,9 @@ These are the specific connectors you can use in Essentia:
     centroidAlgo->output("centroid")  >>  PC(pool, "lowlevel.centroid");
 
 * the VectorInput / VectorOutput auto-connectors, which allow you to connect a ``std::vector``
-  directly to a ``Sink`` or a ``Source`` directly to ``std::vector`` ::
+  directly to a ``Sink`` or a ``Source`` directly to ``std::vector``
+  (see :doc:`auxiliary_io_algorithms` for the full list of auxiliary I/O helpers,
+  including ``RingBufferInput``, ``RingBufferOutput``, and ``RingBufferVectorOutput``) ::
 
     std::vector<Real> inputVector, outputVector;
 
