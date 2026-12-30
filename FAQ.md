@@ -323,8 +323,8 @@ cat /tmp/all.txt | grep -- "---------- " | cut -c 12- | sed s/"streaming : "// |
 ```
 
 
-Using auxiliary streaming input/output algorithms
--------------------------------------------------
+Using auxiliary streaming input and output algorithms
+-----------------------------------------------------
 
 Several streaming helpers connect external buffers or audio threads to an Essentia network in **C++**. They are documented on the [Auxiliary streaming input/output](auxiliary_io_algorithms.html) page and listed under **Auxiliary input/output** in the [Algorithms reference](algorithms_reference.html) (that index is generated when the documentation is built).
 
@@ -341,7 +341,7 @@ Example C++ code: `src/examples/streaming_ringbuffertofile.cpp`. Headers live un
 
 Using Essentia real-time
 ------------------------
-You can use Essentia's streaming mode in real time feeding input audio frames to a network of algorithms via RingBufferInput. The output of the network can be consumed in real time using RingBufferOutput. See [Using auxiliary streaming input/output algorithms](#using-auxiliary-streaming-inputoutput-algorithms) above for an overview and documentation links. 
+You can use Essentia's streaming mode in real time feeding input audio frames to a network of algorithms via RingBufferInput. The output of the network can be consumed in real time using RingBufferOutput. See [Using auxiliary streaming input and output algorithms](#using-auxiliary-streaming-input-and-output-algorithms) above for an overview and documentation links.
 
 As an example, see the code of [essentiaRT~](https://github.com/GiantSteps/MC-Sonaar/tree/master/essentiaRT~). 
 
