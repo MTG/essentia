@@ -38,20 +38,20 @@ algo_path_dict = {pattern_name.search(algo_path.read_text()).group(2) : algo_pat
 # Streaming helpers under src/essentia/streaming/algorithms (not in src/algorithms).
 AUXILIARY_STREAMING_SOURCE = {
     'RingBufferInput': (
-        Path('../../src/essentia/streaming/algorithms/ringbufferinput.cpp'),
-        Path('../../src/essentia/streaming/algorithms/ringbufferinput.h'),
+        Path('src/essentia/streaming/algorithms/ringbufferinput.cpp'),
+        Path('src/essentia/streaming/algorithms/ringbufferinput.h'),
     ),
     'RingBufferOutput': (
-        Path('../../src/essentia/streaming/algorithms/ringbufferoutput.cpp'),
-        Path('../../src/essentia/streaming/algorithms/ringbufferoutput.h'),
+        Path('src/essentia/streaming/algorithms/ringbufferoutput.cpp'),
+        Path('src/essentia/streaming/algorithms/ringbufferoutput.h'),
     ),
     'RingBufferVectorOutput': (
-        Path('../../src/essentia/streaming/algorithms/ringbuffervectoroutput.cpp'),
-        Path('../../src/essentia/streaming/algorithms/ringbuffervectoroutput.h'),
+        Path('src/essentia/streaming/algorithms/ringbuffervectoroutput.cpp'),
+        Path('src/essentia/streaming/algorithms/ringbuffervectoroutput.h'),
     ),
     'VectorOutput': (
-        Path('../../src/essentia/streaming/algorithms/vectoroutput.h'),
-        Path('../../src/essentia/streaming/algorithms/vectoroutput.h'),
+        Path('src/essentia/streaming/algorithms/vectoroutput.h'),
+        Path('src/essentia/streaming/algorithms/vectoroutput.h'),
     ),
 }
 
@@ -521,7 +521,7 @@ def write_algorithms_reference():
         auxiliary_index_entries.insert(0,
             'VectorInput\n^^^^^^^^^^^\n\n' +
             '(:doc:`streaming (Python) <reference/streaming_VectorInput>`)\n\n' +
-            vi_desc + '\n\nSee :doc:`../auxiliary_io_algorithms`.\n\n'
+            vi_desc + '\n\nSee :doc:`auxiliary_io_algorithms`.\n\n'
         )
 
 ############################################################
